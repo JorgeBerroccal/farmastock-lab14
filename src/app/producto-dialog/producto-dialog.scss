@@ -1,0 +1,11 @@
+form { display: flex; flex-direction: column; gap: 4px; padding-top: 4px; }
+h3 { margin: 8px 0 12px; font: var(--mat-sys-title-small); color: var(--mat-sys-primary); }
+.fila { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.completo { width: 100%; }
+mat-form-field { width: 100%; }
+.error-api {
+  margin: 12px 0 0; padding: 10px 12px; border-radius: 8px;
+  background: var(--mat-sys-error-container); color: var(--mat-sys-on-error-container);
+}
+@media (max-width: 560px) { .fila { grid-template-columns: 1fr; } }
+.perecedero { margin: -6px 0 8px -8px; }

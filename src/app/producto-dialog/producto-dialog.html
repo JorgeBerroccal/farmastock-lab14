@@ -1,0 +1,117 @@
+<h2 mat-dialog-title>{{ esEdicion ? 'Editar Producto' : 'Nuevo Producto' }}</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="form" id="form-producto" (ngSubmit)="guardar()" [attr.data-estado]="estado()">
+    <section formGroupName="identificacion">
+      <h3>Identificación</h3>
+      <div class="fila">
+        <mat-form-field>
+          <mat-label>SKU</mat-label>
+          <input matInput formControlName="sku" placeholder="MED-0000" maxlength="8" />
+          @if (sku.pending) {
+            <mat-spinner matSuffix diameter="18" />
+          }
+          @if (sku.pending) {
+            <mat-hint>Verificando disponibilidad…</mat-hint>
+          } @else if (esEdicion) {
+            <mat-hint>El SKU no se puede modificar</mat-hint>
+          }
+          @if (sku.hasError('required')) {
+            <mat-error>El SKU es obligatorio</mat-error>
+          } @else if (sku.hasError('pattern')) {
+            <mat-error>Formato: 3 letras mayúsculas, guion y 4 dígitos (MED-4821)</mat-error>
+          } @else if (sku.hasError('skuDuplicado')) {
+            <mat-error>Este SKU ya está registrado</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Categoría</mat-label>
+          <mat-select formControlName="categoria">
+            @for (c of categorias; track c) {
+              <mat-option [value]="c">{{ c }}</mat-option>
+            }
+          </mat-select>
+          <mat-error>Selecciona una categoría</mat-error>
+        </mat-form-field>
+      </div>
+
+      <mat-form-field class="completo">
+        <mat-label>Nombre del producto</mat-label>
+        <input matInput formControlName="nombre" maxlength="80" />
+        <mat-hint align="end">{{ nombre.value?.length ?? 0 }}/80</mat-hint>
+        @if (nombre.hasError('required')) {
+          <mat-error>El nombre es obligatorio</mat-error>
+        } @else if (nombre.hasError('minlength')) {
+          <mat-error>Mínimo 4 caracteres</mat-error>
+        }
+      </mat-form-field>
+    </section>
+
+    <section formGroupName="precios">
+      <h3>Precios y rentabilidad</h3>
+      <div class="fila">
+        <mat-form-field>
+          <mat-label>Costo de compra (S/)</mat-label>
+          <input matInput type="number" step="0.01" formControlName="costoCompra" />
+          @if (precios.controls.costoCompra.hasError('required')) {
+            <mat-error>El costo es obligatorio</mat-error>
+          } @else if (precios.controls.costoCompra.hasError('min')) {
+            <mat-error>Debe ser mayor a 0</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Precio de venta (S/)</mat-label>
+          <input matInput type="number" step="0.01" formControlName="precioVenta" [errorStateMatcher]="precioMatcher" />
+          @if (precios.controls.precioVenta.hasError('required')) {
+            <mat-error>El precio es obligatorio</mat-error>
+          } @else if (precios.controls.precioVenta.hasError('min')) {
+            <mat-error>Debe ser mayor a 0</mat-error>
+          } @else if (precios.hasError('precioNoRentable')) {
+            <mat-error>El precio de venta debe ser mayor al costo</mat-error>
+          }
+        </mat-form-field>
+      </div>
+    </section>
+
+    <section formGroupName="inventario">
+      <h3>Control de inventario</h3>
+      <mat-checkbox class="perecedero" formControlName="esPerecedero">¿Es producto perecedero?</mat-checkbox>
+      <div class="fila">
+        <mat-form-field>
+          <mat-label>Stock mínimo</mat-label>
+          <input matInput type="number" step="1" formControlName="stockMinimo" />
+          @if (inventario.stockMinimo.hasError('required')) {
+            <mat-error>El stock mínimo es obligatorio</mat-error>
+          } @else {
+            <mat-error>Debe ser un entero positivo</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Fecha de vencimiento</mat-label>
+          <input matInput [matDatepicker]="picker" [min]="hoy" formControlName="fechaVencimiento" />
+          <mat-datepicker-toggle matIconSuffix [for]="picker" />
+          <mat-datepicker #picker />
+          @if (inventario.fechaVencimiento.hasError('required')) {
+            <mat-error>Obligatoria para productos perecederos</mat-error>
+          } @else {
+            <mat-error>Ingresa una fecha válida y futura</mat-error>
+          }
+        </mat-form-field>
+      </div>
+    </section>
+  </form>
+
+  @if (errorApi()) {
+    <p class="error-api" role="alert">{{ errorApi() }}</p>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="cerrar()">Cancelar</button>
+  <button mat-flat-button type="submit" form="form-producto" [disabled]="guardando() || sku.pending">
+    {{ esEdicion ? 'Actualizar Producto' : 'Guardar Producto' }}
+  </button>
+</mat-dialog-actions>
